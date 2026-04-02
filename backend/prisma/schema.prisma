@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Employee {
+  id             String   @id @default(uuid())
+  email          String   @unique
+  name           String
+  department     String
+  employeeNumber String   @unique @map("employee_number")
+  isActive       Boolean  @default(true) @map("is_active")
+  isAdmin        Boolean  @default(false) @map("is_admin")
+  passwordHash   String   @map("password_hash")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  reservations   Reservation[]
+  lotteryWins    LotteryResult[]
+  usageHistories UsageHistory[]
+  waitlists      Waitlist[]
+  notifications  Notification[]
+
+  @@map("employees")
+}
+
+model Resort {
+  id               String   @id @default(uuid())
+  name             String
+  description      String?
+  imageUrl         String?  @map("image_url")
+  cancellationDays Int      @default(7) @map("cancellation_days")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  allocations RoomAllocation[]
+
+  @@map("resorts")
+}
+
+enum AllocationStatus {
+  AVAILABLE
+  RESERVED
+  CANCELLED
+  COMPLETED
+}
+
+model RoomAllocation {
+  id           String           @id @default(uuid())
+  resortId     String           @map("resort_id")
+  checkInDate  DateTime         @map("check_in_date") @db.Date
+  checkOutDate DateTime         @map("check_out_date") @db.Date
+  roomType     String           @map("room_type")
+  pricePerNight Int             @map("price_per_night")
+  status       AllocationStatus @default(AVAILABLE)
+  createdAt    DateTime         @default(now()) @map("created_at")
+
+  resort         Resort          @relation(fields: [resortId], references: [id])
+  reservations   Reservation[]
+  secondChoices  Reservation[]   @relation("SecondChoice")
+  lotteryResults LotteryResult[]
+  usageHistories UsageHistory[]
+  waitlists      Waitlist[]
+
+  @@map("room_allocations")
+}
+
+enum ReservationStatus {
+  PENDING
+  WON
+  LOST
+  CANCELLED
+}
+
+model Reservation {
+  id             String            @id @default(uuid())
+  employeeId     String            @map("employee_id")
+  allocationId   String            @map("allocation_id")
+  secondChoiceId String?           @map("second_choice_id")
+  status         ReservationStatus @default(PENDING)
+  appliedAt      DateTime          @default(now()) @map("applied_at")
+
+  employee     Employee       @relation(fields: [employeeId], references: [id])
+  allocation   RoomAllocation @relation(fields: [allocationId], references: [id])
+  secondChoice RoomAllocation? @relation("SecondChoice", fields: [secondChoiceId], references: [id])
+
+  @@map("reservations")
+}
+
+model LotteryResult {
+  id             String   @id @default(uuid())
+  allocationId   String   @map("allocation_id")
+  winnerId       String   @map("winner_id")
+  priorityReason String   @map("priority_reason")
+  decidedAt      DateTime @default(now()) @map("decided_at")
+
+  allocation RoomAllocation @relation(fields: [allocationId], references: [id])
+  winner     Employee       @relation(fields: [winnerId], references: [id])
+
+  @@map("lottery_results")
+}
+
+model UsageHistory {
+  id            String   @id @default(uuid())
+  employeeId    String   @map("employee_id")
+  allocationId  String   @map("allocation_id")
+  actuallyUsed  Boolean  @default(false) @map("actually_used")
+  subsidyAmount Int      @default(0) @map("subsidy_amount")
+  settled       Boolean  @default(false)
+  settledAt     DateTime? @map("settled_at")
+
+  employee   Employee       @relation(fields: [employeeId], references: [id])
+  allocation RoomAllocation @relation(fields: [allocationId], references: [id])
+
+  @@map("usage_history")
+}
+
+model Waitlist {
+  id           String   @id @default(uuid())
+  allocationId String   @map("allocation_id")
+  employeeId   String   @map("employee_id")
+  priority     Int
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  allocation RoomAllocation @relation(fields: [allocationId], references: [id])
+  employee   Employee       @relation(fields: [employeeId], references: [id])
+
+  @@map("waitlist")
+}
+
+enum NotificationType {
+  LOTTERY_RESULT
+  CANCELLATION
+  WAITLIST
+  SETTLEMENT
+  PENALTY_WARNING
+}
+
+model Notification {
+  id         String           @id @default(uuid())
+  employeeId String           @map("employee_id")
+  type       NotificationType
+  subject    String
+  body       String
+  isSent     Boolean          @default(false) @map("is_sent")
+  sentAt     DateTime?        @map("sent_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@map("notifications")
+}
