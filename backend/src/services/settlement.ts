@@ -17,7 +17,10 @@ export async function generateMonthlySettlement(year: number, month: number) {
       settled: false,
       allocation: { checkInDate: { gte: start, lt: end } },
     },
-    include: { allocation: true, employee: true },
+    include: {
+      allocation: { include: { resort: true } },
+      employee: true,
+    },
   });
 
   return records.map((r) => {
@@ -26,6 +29,11 @@ export async function generateMonthlySettlement(year: number, month: number) {
       usageId: r.id,
       employeeId: r.employeeId,
       employeeName: r.employee.name,
+      employeeNumber: r.employee.employeeNumber,
+      department: r.employee.department,
+      resortName: r.allocation.resort?.name ?? "",
+      checkInDate: r.allocation.checkInDate.toISOString().slice(0, 10),
+      checkOutDate: r.allocation.checkOutDate.toISOString().slice(0, 10),
       nights,
       subsidyAmount: nights * SUBSIDY_PER_NIGHT,
     };

@@ -33,6 +33,10 @@ model Resort {
   name             String
   description      String?
   imageUrl         String?  @map("image_url")
+  location         String?
+  locationUrl      String?  @map("location_url")
+  attractions      String?
+  attractionImage  String?  @map("attraction_image")
   cancellationDays Int      @default(7) @map("cancellation_days")
   createdAt        DateTime @default(now()) @map("created_at")
 

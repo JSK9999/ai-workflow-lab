@@ -33,9 +33,10 @@ export async function sendPendingNotifications(): Promise<number> {
 }
 
 export async function notifyLotteryResult(winnerId: string, allocationId: string) {
-  return createNotification(winnerId, "LOTTERY_RESULT",
-    "Lottery Result: You Won!",
-    `Congratulations! You won the lottery for allocation ${allocationId}.`);
+  await createNotification(winnerId, "LOTTERY_RESULT",
+    "[리조트 예약] 당첨 안내",
+    `축하합니다! 리조트 예약 추첨에 당첨되셨습니다. (배정 ID: ${allocationId})`);
+  await sendPendingNotifications();
 }
 
 export async function notifyWaitlistPromotion(employeeId: string, allocationId: string) {

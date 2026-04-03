@@ -13,6 +13,10 @@ export interface Resort {
   name: string;
   description: string | null;
   imageUrl: string | null;
+  location: string | null;
+  locationUrl: string | null;
+  attractions: string | null;
+  attractionImage: string | null;
   cancellationDays: number;
 }
 

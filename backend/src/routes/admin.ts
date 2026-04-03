@@ -30,8 +30,13 @@ router.post("/allocations", async (req: Request, res: Response) => {
     res.status(400).json({ error: "checkInDate must be before checkOutDate" });
     return;
   }
+  const price = Math.round(Number(pricePerNight));
+  if (!Number.isFinite(price) || price < 0 || price > 2_000_000_000) {
+    res.status(400).json({ error: "Invalid price value" });
+    return;
+  }
   const alloc = await prisma.roomAllocation.create({
-    data: { resortId, checkInDate: new Date(checkInDate), checkOutDate: new Date(checkOutDate), roomType, pricePerNight: Number(pricePerNight) },
+    data: { resortId, checkInDate: new Date(checkInDate), checkOutDate: new Date(checkOutDate), roomType, pricePerNight: price },
   });
   res.status(201).json(alloc);
 });
@@ -119,6 +124,140 @@ router.put("/employees/:id", async (req: Request, res: Response) => {
   const emp = await prisma.employee.update({ where: { id: String(req.params.id) }, data });
   const { passwordHash: _h, ...safe } = emp;
   res.json(safe);
+});
+
+// === 이용 확인 ===
+
+// 당첨자 목록 (체크아웃 지난 건) - 이용 확인용
+router.get("/usage", async (req: Request, res: Response) => {
+  const month = req.query.month as string;
+  if (!month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    res.status(400).json({ error: "month query required (YYYY-MM)" });
+    return;
+  }
+  const start = new Date(`${month}-01`);
+  const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+
+  const results = await prisma.lotteryResult.findMany({
+    where: {
+      allocation: {
+        checkInDate: { gte: start, lt: end },
+        status: "RESERVED",
+      },
+    },
+    include: {
+      winner: { select: { id: true, name: true, email: true, department: true, employeeNumber: true } },
+      allocation: { include: { resort: true } },
+    },
+    orderBy: { decidedAt: "asc" },
+  });
+
+  // 기존 usage_history 가져오기
+  const usageMap = new Map<string, { id: string; actuallyUsed: boolean }>();
+  for (const r of results) {
+    const usage = await prisma.usageHistory.findFirst({
+      where: { employeeId: r.winnerId, allocationId: r.allocationId },
+    });
+    if (usage) usageMap.set(`${r.winnerId}-${r.allocationId}`, { id: usage.id, actuallyUsed: usage.actuallyUsed });
+  }
+
+  const list = results.map((r) => {
+    const key = `${r.winnerId}-${r.allocationId}`;
+    const usage = usageMap.get(key);
+    const checkIn = new Date(r.allocation.checkInDate);
+    const checkOut = new Date(r.allocation.checkOutDate);
+    const nights = Math.ceil((checkOut.getTime() - checkIn.getTime()) / 86400000);
+    return {
+      lotteryResultId: r.id,
+      allocationId: r.allocationId,
+      winner: r.winner,
+      resort: r.allocation.resort?.name,
+      checkInDate: r.allocation.checkInDate,
+      checkOutDate: r.allocation.checkOutDate,
+      nights,
+      usageId: usage?.id ?? null,
+      actuallyUsed: usage?.actuallyUsed ?? false,
+    };
+  });
+
+  res.json(list);
+});
+
+// 이용 여부 토글
+router.post("/usage/toggle", async (req: Request, res: Response) => {
+  const { employeeId, allocationId, actuallyUsed } = req.body ?? {};
+  if (!employeeId || !allocationId || typeof actuallyUsed !== "boolean") {
+    res.status(400).json({ error: "employeeId, allocationId, actuallyUsed required" });
+    return;
+  }
+
+  const existing = await prisma.usageHistory.findFirst({
+    where: { employeeId, allocationId },
+  });
+
+  const allocation = await prisma.roomAllocation.findUnique({ where: { id: allocationId } });
+  if (!allocation) {
+    res.status(404).json({ error: "Allocation not found" });
+    return;
+  }
+
+  const checkIn = new Date(allocation.checkInDate);
+  const checkOut = new Date(allocation.checkOutDate);
+  const nights = Math.ceil((checkOut.getTime() - checkIn.getTime()) / 86400000);
+  const subsidy = nights * 100000;
+
+  if (existing) {
+    const updated = await prisma.usageHistory.update({
+      where: { id: existing.id },
+      data: { actuallyUsed, subsidyAmount: actuallyUsed ? subsidy : 0 },
+    });
+    res.json(updated);
+  } else {
+    const created = await prisma.usageHistory.create({
+      data: { employeeId, allocationId, actuallyUsed, subsidyAmount: actuallyUsed ? subsidy : 0 },
+    });
+    res.status(201).json(created);
+  }
+});
+
+// === 리조트 관리 ===
+
+router.get("/resorts", async (_req: Request, res: Response) => {
+  const list = await prisma.resort.findMany({ orderBy: { name: "asc" } });
+  res.json(list);
+});
+
+router.post("/resorts", async (req: Request, res: Response) => {
+  const { name, description, imageUrl, location, locationUrl, attractions, attractionImage } = req.body ?? {};
+  if (!name) { res.status(400).json({ error: "name is required" }); return; }
+  const resort = await prisma.resort.create({
+    data: { name, description, imageUrl, location, locationUrl, attractions, attractionImage },
+  });
+  res.status(201).json(resort);
+});
+
+router.put("/resorts/:id", async (req: Request, res: Response) => {
+  const { name, description, imageUrl, location, locationUrl, attractions, attractionImage, cancellationDays } = req.body ?? {};
+  const data: Record<string, unknown> = {};
+  if (name !== undefined) data.name = name;
+  if (description !== undefined) data.description = description;
+  if (imageUrl !== undefined) data.imageUrl = imageUrl;
+  if (location !== undefined) data.location = location;
+  if (locationUrl !== undefined) data.locationUrl = locationUrl;
+  if (attractions !== undefined) data.attractions = attractions;
+  if (attractionImage !== undefined) data.attractionImage = attractionImage;
+  if (cancellationDays !== undefined) data.cancellationDays = Number(cancellationDays);
+  const resort = await prisma.resort.update({ where: { id: String(req.params.id) }, data });
+  res.json(resort);
+});
+
+router.delete("/resorts/:id", async (req: Request, res: Response) => {
+  try {
+    await prisma.resort.delete({ where: { id: String(req.params.id) } });
+    res.json({ deleted: true });
+  } catch {
+    res.status(400).json({ error: "삭제 불가 (배정된 객실이 있습니다)" });
+  }
 });
 
 export default router;

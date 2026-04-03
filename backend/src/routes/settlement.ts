@@ -1,4 +1,5 @@
 import { Router, Request, Response } from "express";
+import prisma from "../utils/db";
 import auth from "../middleware/auth";
 import adminGuard from "../middleware/adminGuard";
 import {
@@ -23,7 +24,51 @@ router.get("/", async (req: Request, res: Response) => {
   const params = parseYearMonth(req);
   if (!params) { res.status(400).json({ error: "Valid year and month required" }); return; }
   const items = await generateMonthlySettlement(params.year, params.month);
-  res.json({ settlements: items });
+  const uniqueEmployees = new Set(items.map((i) => i.employeeId));
+  const totalAmount = items.reduce((sum, i) => sum + i.subsidyAmount, 0);
+  res.json({
+    settlements: items,
+    summary: { totalAmount, employeeCount: uniqueEmployees.size },
+  });
+});
+
+router.get("/confirmed", async (req: Request, res: Response) => {
+  const params = parseYearMonth(req);
+  if (!params) { res.status(400).json({ error: "Valid year and month required" }); return; }
+  const start = new Date(params.year, params.month - 1, 1);
+  const end = new Date(params.year, params.month, 1);
+
+  const records = await prisma.usageHistory.findMany({
+    where: {
+      actuallyUsed: true,
+      settled: true,
+      allocation: { checkInDate: { gte: start, lt: end } },
+    },
+    include: {
+      allocation: { include: { resort: true } },
+      employee: true,
+    },
+  });
+
+  const MS_PER_DAY = 86_400_000;
+  const items = records.map((r) => {
+    const nights = Math.max(1, Math.round((r.allocation.checkOutDate.getTime() - r.allocation.checkInDate.getTime()) / MS_PER_DAY));
+    return {
+      usageId: r.id,
+      employeeName: r.employee.name,
+      employeeNumber: r.employee.employeeNumber,
+      department: r.employee.department,
+      resortName: r.allocation.resort?.name ?? "",
+      checkInDate: r.allocation.checkInDate.toISOString().slice(0, 10),
+      checkOutDate: r.allocation.checkOutDate.toISOString().slice(0, 10),
+      nights,
+      subsidyAmount: r.subsidyAmount,
+      settledAt: r.settledAt?.toISOString() ?? "",
+    };
+  });
+
+  const totalAmount = items.reduce((sum, i) => sum + i.subsidyAmount, 0);
+  res.json({ settlements: items, summary: { totalAmount, employeeCount: items.length } });
 });
 
 router.post("/confirm", async (req: Request, res: Response) => {

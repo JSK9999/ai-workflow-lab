@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@exem-ui/core/css";
+@import "@exem-ui/tailwindcss4";
 
 body {
   margin: 0;

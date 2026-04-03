@@ -10,6 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@exem-ui/core": "^0.3.3",
+    "@exem-ui/react": "^0.3.4",
+    "@exem-ui/tailwindcss4": "^0.3.2",
     "@tailwindcss/vite": "^4.2.2",
     "axios": "^1.14.0",
     "react": "^19.2.4",
