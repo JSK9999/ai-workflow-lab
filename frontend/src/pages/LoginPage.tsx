@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { Button, TextField } from "@exem-ui/react";
 import { useAuth } from "../hooks/useAuth";
 
 export default function LoginPage() {
@@ -30,97 +31,121 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen">
+    <div className="relative flex min-h-screen" style={{ fontFamily: "'Pretendard', system-ui, sans-serif" }}>
       {/* 왼쪽: 배경 이미지 */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
+      <div className="hidden md:flex md:w-[55%] relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80')] bg-cover bg-center" />
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/80 to-indigo-900/80" />
-        <div className="relative flex flex-col justify-center px-16 text-white">
-          <p className="text-sm font-medium tracking-widest uppercase text-white/60 mb-4">Employee Welfare</p>
-          <h1 className="text-5xl font-black leading-tight tracking-tight">
-            리조트<br />예약 시스템
+        <div className="absolute inset-0 bg-gradient-to-br from-[#003d6b]/80 via-[#002952]/70 to-slate-900/90" />
+        <div className="relative flex flex-col justify-center px-20 text-white">
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 text-xs text-white/70 font-medium mb-6 border border-white/10 w-fit">
+            <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
+            Employee Welfare Program
+          </div>
+          <h1 className="text-6xl font-black leading-[1.1] tracking-tight">
+            리조트<br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7dd3fc] to-[var(--color-solid-accent-default)]">예약 시스템</span>
           </h1>
-          <p className="mt-4 text-lg text-white/70 max-w-sm leading-relaxed">
-            제휴 리조트를 특별한 가격으로 이용하세요. 간편하게 예약하고, 숙박지원금도 받으세요.
+          <p className="mt-6 text-lg text-white/60 max-w-md leading-relaxed">
+            제휴 리조트를 특별한 가격으로 이용하세요.<br />
+            간편하게 예약하고, 숙박지원금도 받으세요.
           </p>
-          <div className="mt-10 flex gap-6">
-            <div className="text-center">
-              <p className="text-3xl font-black">8</p>
-              <p className="text-xs text-white/50 mt-1">제휴 리조트</p>
+          <div className="mt-12 flex gap-8">
+            <div>
+              <p className="text-4xl font-black">8</p>
+              <p className="text-xs text-white/40 mt-1 tracking-wide">제휴 리조트</p>
             </div>
-            <div className="w-px bg-white/20" />
-            <div className="text-center">
-              <p className="text-3xl font-black">10만</p>
-              <p className="text-xs text-white/50 mt-1">1박 지원금</p>
+            <div className="w-px bg-white/15" />
+            <div>
+              <p className="text-4xl font-black">10<span className="text-2xl">만</span></p>
+              <p className="text-xs text-white/40 mt-1 tracking-wide">1박 지원금</p>
             </div>
-            <div className="w-px bg-white/20" />
-            <div className="text-center">
-              <p className="text-3xl font-black">2박</p>
-              <p className="text-xs text-white/50 mt-1">기본 일정</p>
+            <div className="w-px bg-white/15" />
+            <div>
+              <p className="text-4xl font-black">2<span className="text-2xl">박</span></p>
+              <p className="text-xs text-white/40 mt-1 tracking-wide">기본 일정</p>
             </div>
+          </div>
+
+          {/* 하단 리조트 미니 카드 */}
+          <div className="mt-16 flex gap-3">
+            {["소노캄 거제", "롯데리조트 속초", "쏠비치 양양"].map((name) => (
+              <div key={name} className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-white/10">
+                <p className="text-xs text-white/80 font-medium">{name}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
       {/* 오른쪽: 로그인 폼 */}
-      <div className="flex-1 flex items-center justify-center bg-gray-50 px-6 relative">
-        <div className="w-full max-w-md">
+      <div className="flex-1 flex items-center justify-center bg-gradient-to-b from-[var(--color-background-secondary)] to-white px-6 relative">
+        <div className="w-full max-w-[420px]">
           {/* 모바일 타이틀 */}
-          <div className="lg:hidden text-center mb-8">
-            <h1 className="text-3xl font-black text-gray-900">리조트 예약 시스템</h1>
-            <p className="text-gray-400 text-sm mt-1">Employee Welfare</p>
+          <div className="md:hidden text-center mb-10">
+            <h1 className="text-4xl font-black text-[var(--color-text-primary)] tracking-tight">리조트 예약 시스템</h1>
+            <p className="text-[var(--color-text-tertiary)] text-sm mt-2">Employee Welfare Program</p>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-1">로그인</h2>
-            <p className="text-sm text-gray-400 mb-6">사내 이메일로 로그인하세요</p>
+          <div className="bg-white rounded-3xl p-10" style={{ boxShadow: "0 20px 60px -15px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.03)" }}>
+            <h2 className="text-3xl font-black text-[var(--color-text-primary)] mb-1 tracking-tight">로그인</h2>
+            <p className="text-sm text-[var(--color-text-tertiary)] mb-8">사내 이메일로 로그인하세요</p>
 
             {error && (
-              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+              <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 font-medium">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleSubmit}>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">이메일</label>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="name@company.com"
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:bg-white transition" />
+              <div className="mb-5">
+                <TextField value={email} onChange={(e) => setEmail(e.target.value)}>
+                  <TextField.Label required>이메일</TextField.Label>
+                  <TextField.Input type="email" placeholder="name@company.com" />
+                </TextField>
               </div>
 
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">비밀번호</label>
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••"
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:bg-white transition" />
+              <div className="mb-8">
+                <TextField value={password} onChange={(e) => setPassword(e.target.value)}>
+                  <TextField.Label required>비밀번호</TextField.Label>
+                  <TextField.Input type="password" placeholder="••••••••" />
+                </TextField>
               </div>
 
-              <button type="submit" disabled={submitting}
-                className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 py-3 text-base font-bold text-white transition-all hover:from-blue-700 hover:to-blue-800 active:scale-[0.98] disabled:opacity-60 shadow-md shadow-blue-200">
+              <Button
+                type="submit"
+                color="primary"
+                variant="contained"
+                size="large"
+                disabled={submitting}
+                className="w-full"
+              >
                 {submitting ? "로그인 중..." : "로그인"}
-              </button>
+              </Button>
             </form>
           </div>
+
+          <p className="text-center text-xs text-[var(--color-text-tertiary)] mt-6">Resort Reservation System v1.0</p>
         </div>
 
         {/* 포스트잇: 테스트 계정 */}
-        <div className="absolute top-6 right-6 w-64">
-          <div className="bg-yellow-100 rounded-lg shadow-md p-4 transform rotate-2 border border-yellow-200">
-            <div className="w-12 h-1.5 bg-yellow-300/60 rounded-full mx-auto -mt-1 mb-3" />
-            <p className="text-xs font-bold text-yellow-800 mb-3">테스트 계정 안내</p>
-            <div className="space-y-2.5">
-              <div className="cursor-pointer hover:bg-yellow-200/50 rounded-lg p-2 transition" onClick={() => fillAccount("admin@ex-em.com", "admin1234")}>
-                <p className="text-[10px] font-bold text-yellow-700 uppercase tracking-wide">관리자</p>
-                <p className="text-xs text-yellow-900 font-mono">admin@ex-em.com</p>
-                <p className="text-xs text-yellow-900 font-mono">admin1234</p>
+        <div className="absolute top-8 right-8 w-60">
+          <div className="bg-amber-50 rounded-xl p-5 transform rotate-1 border border-amber-200/60" style={{ boxShadow: "0 8px 30px -10px rgba(217,168,60,0.3)" }}>
+            <div className="w-10 h-1 bg-amber-300/50 rounded-full mx-auto mb-4" />
+            <p className="text-[11px] font-bold text-amber-700 mb-3 tracking-wide">TEST ACCOUNTS</p>
+            <div className="space-y-3">
+              <div className="cursor-pointer hover:bg-amber-100/60 rounded-lg p-2.5 transition-all" onClick={() => fillAccount("admin@ex-em.com", "admin1234")}>
+                <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mb-0.5">Admin</p>
+                <p className="text-xs text-amber-900 font-mono leading-relaxed">admin@ex-em.com</p>
+                <p className="text-xs text-amber-900 font-mono">admin1234</p>
               </div>
-              <div className="border-t border-yellow-200" />
-              <div className="cursor-pointer hover:bg-yellow-200/50 rounded-lg p-2 transition" onClick={() => fillAccount("js@ex-em.com", "user1234")}>
-                <p className="text-[10px] font-bold text-yellow-700 uppercase tracking-wide">직원</p>
-                <p className="text-xs text-yellow-900 font-mono">js@ex-em.com</p>
-                <p className="text-xs text-yellow-900 font-mono">user1234</p>
+              <div className="border-t border-amber-200/50" />
+              <div className="cursor-pointer hover:bg-amber-100/60 rounded-lg p-2.5 transition-all" onClick={() => fillAccount("js@ex-em.com", "user1234")}>
+                <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mb-0.5">Employee</p>
+                <p className="text-xs text-amber-900 font-mono leading-relaxed">js@ex-em.com</p>
+                <p className="text-xs text-amber-900 font-mono">user1234</p>
               </div>
             </div>
-            <p className="text-[10px] text-yellow-600 mt-3 text-center">클릭하면 자동 입력</p>
+            <p className="text-[10px] text-amber-500 mt-4 text-center font-medium">Click to auto-fill</p>
           </div>
         </div>
       </div>

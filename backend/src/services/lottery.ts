@@ -58,7 +58,7 @@ export async function runLottery(allocationId: string) {
       await tx.reservation.update({ where: { id: l.reservationId }, data: { status: ReservationStatus.LOST } });
     }
 
-    const reason = `P${winner.priority}: ${winner.isFirstChoice ? "1st" : "2nd"} choice, ${winner.usageCount === 0 ? "no" : "has"} history`;
+    const reason = `우선순위 ${winner.priority}: ${winner.isFirstChoice ? "1지망" : "2지망"}, 이용이력 ${winner.usageCount === 0 ? "없음" : "있음"}`;
     const result = await tx.lotteryResult.create({
       data: { allocationId, winnerId: winner.employeeId, priorityReason: reason },
     });

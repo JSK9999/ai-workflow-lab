@@ -18,8 +18,8 @@ export default function AdminLayout() {
 
   return (
     <div className="flex min-h-screen">
-      <aside className="w-64 bg-white border-r border-gray-200 p-6">
-        <h2 className="text-lg font-bold text-gray-800 mb-6">관리자</h2>
+      <aside className="w-64 bg-white border-r border-[#e5e5e5] p-6">
+        <h2 className="text-lg font-bold text-[#222222] mb-6">관리자</h2>
         <nav className="flex flex-col gap-1">
           {links.map((l) => (
             <NavLink
@@ -28,8 +28,8 @@ export default function AdminLayout() {
               className={({ isActive }) =>
                 `block py-2.5 px-4 rounded-lg text-sm transition ${
                   isActive
-                    ? "bg-blue-50 text-blue-600 font-medium"
-                    : "text-gray-600 hover:bg-gray-100"
+                    ? "bg-[#e6f7ff] text-[#00a6f4] font-medium"
+                    : "text-[#363636] hover:bg-[#fbfbfb]"
                 }`
               }
             >
@@ -38,7 +38,7 @@ export default function AdminLayout() {
           ))}
         </nav>
       </aside>
-      <main className="flex-1 bg-gray-50 p-8">
+      <main className="flex-1 bg-[#fbfbfb] p-8">
         <Outlet />
       </main>
     </div>

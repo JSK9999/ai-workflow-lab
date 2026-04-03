@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Button } from "@exem-ui/react";
 import type { Employee } from "../api/types";
 
 export default function Layout({ user, onLogout }: { user: Employee; onLogout: () => void }) {
@@ -12,15 +13,15 @@ export default function Layout({ user, onLogout }: { user: Employee; onLogout: (
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `px-3 py-2 text-sm font-medium transition-colors ${
       isActive
-        ? "text-blue-600 border-b-2 border-blue-600"
-        : "text-gray-600 hover:text-blue-600"
+        ? "text-[var(--color-solid-accent-default)] border-b-2 border-[var(--color-solid-accent-default)]"
+        : "text-[var(--color-text-secondary)] hover:text-[var(--color-solid-accent-default)]"
     }`;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 px-6">
+    <div className="min-h-screen bg-[var(--color-background-secondary)]">
+      <nav className="bg-white border-b border-[var(--color-border-primary)] px-6">
         <div className="mx-auto flex h-14 max-w-7xl items-center">
-          <span className="mr-8 text-xl font-bold text-blue-600">리조트 예약</span>
+          <span className="mr-8 text-xl font-bold text-[var(--color-solid-accent-default)]">리조트 예약</span>
 
           <div className="flex items-center gap-1">
             <NavLink to="/" end className={navLinkClass}>
@@ -40,12 +41,14 @@ export default function Layout({ user, onLogout }: { user: Employee; onLogout: (
             <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-700">
               {user.name}
             </span>
-            <button
+            <Button
+              color="assistive"
+              variant="contained"
+              size="small"
               onClick={handleLogout}
-              className="rounded-lg px-3 py-1.5 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
             >
               로그아웃
-            </button>
+            </Button>
           </div>
         </div>
       </nav>

@@ -1,19 +1,27 @@
 import { useState, useEffect } from "react";
+import { Button, Tag } from "@exem-ui/react";
 import api from "../api/client";
 import type { Reservation } from "../api/types";
-
-const statusBadge: Record<string, string> = {
-  PENDING: "bg-yellow-100 text-yellow-700",
-  WON: "bg-green-100 text-green-700",
-  LOST: "bg-gray-100 text-gray-500",
-  CANCELLED: "bg-red-100 text-red-700",
-};
 
 const statusLabel: Record<string, string> = {
   PENDING: "대기중",
   WON: "당첨",
   LOST: "미당첨",
   CANCELLED: "취소됨",
+};
+
+const statusTagColor: Record<string, "amber" | "green" | "mono" | "red"> = {
+  PENDING: "amber",
+  WON: "green",
+  LOST: "mono",
+  CANCELLED: "red",
+};
+
+const statusTagType: Record<string, "fill" | "line"> = {
+  PENDING: "fill",
+  WON: "fill",
+  LOST: "line",
+  CANCELLED: "line",
 };
 
 function fmtDate(d: string) {
@@ -48,7 +56,7 @@ export default function MyReservationsPage() {
   if (loading) {
     return (
       <div className="p-6 max-w-4xl mx-auto">
-        <p className="text-gray-500">로딩 중...</p>
+        <p className="text-[#888888]">로딩 중...</p>
       </div>
     );
   }
@@ -58,14 +66,14 @@ export default function MyReservationsPage() {
       <h2 className="text-2xl font-bold mb-6">내 예약 현황</h2>
 
       {reservations.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-10 text-center">
-          <p className="text-gray-400 text-lg">예약 내역이 없습니다.</p>
+        <div className="bg-white rounded-xl shadow-sm border border-[#e5e5e5] p-10 text-center">
+          <p className="text-[#888888] text-lg">예약 내역이 없습니다.</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
           <table className="w-full">
             <thead>
-              <tr className="bg-gray-50 text-left text-sm font-medium text-gray-500">
+              <tr className="bg-[#fbfbfb] text-left text-sm font-medium text-[#888888]">
                 <th className="px-4 py-3">리조트</th>
                 <th className="px-4 py-3">날짜</th>
                 <th className="px-4 py-3">객실</th>
@@ -74,13 +82,13 @@ export default function MyReservationsPage() {
                 <th className="px-4 py-3">액션</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-[#e5e5e5]">
               {reservations.map((r) => (
                 <tr key={r.id} className="text-sm">
                   <td className="px-4 py-3">
                     {r.allocation?.resort?.name ?? "-"}
                   </td>
-                  <td className="px-4 py-3 text-gray-600">
+                  <td className="px-4 py-3 text-[#888888]">
                     {r.allocation
                       ? `${fmtDate(r.allocation.checkInDate)} ~ ${fmtDate(r.allocation.checkOutDate)}`
                       : "-"}
@@ -89,23 +97,26 @@ export default function MyReservationsPage() {
                     {r.allocation?.roomType ?? "-"}
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${statusBadge[r.status] ?? "bg-gray-100 text-gray-500"}`}
+                    <Tag
+                      color={statusTagColor[r.status] ?? "mono"}
+                      type={statusTagType[r.status] ?? "fill"}
                     >
                       {statusLabel[r.status] ?? r.status}
-                    </span>
+                    </Tag>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">
+                  <td className="px-4 py-3 text-[#888888]">
                     {fmtDate(r.appliedAt)}
                   </td>
                   <td className="px-4 py-3">
                     {r.status === "PENDING" && (
-                      <button
+                      <Button
+                        color="critical"
+                        variant="invisible"
+                        size="small"
                         onClick={() => handleCancel(r.id)}
-                        className="text-red-600 hover:text-red-800 text-sm font-medium"
                       >
                         취소
-                      </button>
+                      </Button>
                     )}
                   </td>
                 </tr>

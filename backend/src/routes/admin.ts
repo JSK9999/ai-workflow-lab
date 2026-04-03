@@ -74,7 +74,7 @@ router.post("/lottery/run", async (req: Request, res: Response) => {
 
 router.get("/lottery/results", async (_req: Request, res: Response) => {
   const results = await prisma.lotteryResult.findMany({
-    include: { winner: { select: { id: true, name: true, email: true } }, allocation: true },
+    include: { winner: { select: { id: true, name: true, email: true } }, allocation: { include: { resort: true } } },
     orderBy: { decidedAt: "desc" },
   });
   res.json(results);
